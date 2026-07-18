@@ -89,18 +89,18 @@ button { color: inherit; }
 
 .journey { position: relative; background: var(--ink); color: var(--white); }
 .journey-stage { position: relative; height: 100svh; min-height: 680px; overflow: hidden; background: var(--ink); }
-.journey-media, .journey-layer, .journey-layer img, .journey-layer video, .journey-final-mark { position: absolute; inset: 0; width: 100%; height: 100%; }
-.journey-layer { visibility: hidden; opacity: 0; }
-.journey-layer img, .journey-layer video, .journey-final-mark { object-fit: cover; }
+.journey-media, .journey-layer, .journey-layer img, .journey-layer video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.journey-layer { visibility: hidden; opacity: 0; will-change: opacity; }
+.journey-layer img, .journey-layer video { object-fit: cover; backface-visibility: hidden; transform: translateZ(0); }
 .journey-layer video { opacity: 0; transition: opacity 180ms ease; }
 .journey-layer.is-ready video { opacity: 1; }
-.journey-final-mark { visibility: hidden; opacity: 0; z-index: 8; }
 .journey-scrim { position: absolute; inset: 0; z-index: 10; background: rgba(7,10,12,.42); }
-.journey-grid { position: absolute; inset: 0; z-index: 11; opacity: .16; background-image: linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px); background-size: 80px 80px; mask-image: linear-gradient(to right, black, transparent 70%); }
-.journey-route { position: absolute; inset: 0; z-index: 14; width: 100%; height: 100%; pointer-events: none; }
-.journey-route path { fill: none; stroke-width: 2; }
-.journey-route-base { stroke: rgba(255,255,255,.2); stroke-dasharray: 4 10; }
-.journey-route-path { stroke: var(--gold); stroke-dasharray: 7 9; filter: drop-shadow(0 0 6px rgba(199,147,69,.5)); }
+.journey-grid { position: absolute; inset: 0; z-index: 11; opacity: .1; background-image: linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px); background-size: 80px 80px; mask-image: linear-gradient(to right, black, transparent 62%); }
+.journey-route { position: absolute; inset: 0; z-index: 14; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.journey-route path { fill: none; vector-effect: non-scaling-stroke; }
+.journey-route-base { stroke: rgba(255,255,255,.18); stroke-width: 1.5; stroke-dasharray: 3 12; }
+.journey-route-path { stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 11; filter: drop-shadow(0 0 6px rgba(199,147,69,.5)); }
+.journey-route-reveal { stroke: #fff; stroke-width: 10; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .journey-copy-stack { position: relative; z-index: 20; height: 100%; pointer-events: none; }
 .journey-copy { position: absolute; left: 0; top: 50%; width: min(560px, 55vw); transform: translateY(-50%); visibility: hidden; opacity: 0; will-change: transform, opacity; }
 .journey-copy h3 { max-width: 560px; margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 60px; font-weight: 500; line-height: 1.05; }

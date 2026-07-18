@@ -6,6 +6,7 @@ export const chapters = [
     body: "We begin by understanding the place, the people and the ambition behind the brief.",
     video: "media/chapter-01.mp4",
     poster: "media/frame-01.webp",
+    startTime: 0,
     meta: "Feasibility / Strategy / Planning",
   },
   {
@@ -15,6 +16,7 @@ export const chapters = [
     body: "Disciplined groundwork turns early decisions into a programme built on control.",
     video: "media/chapter-02.mp4",
     poster: "media/frame-02.webp",
+    startTime: 1.6,
     meta: "Groundworks / Safety / Programme",
   },
   {
@@ -24,6 +26,7 @@ export const chapters = [
     body: "Structure, coordination and craft come together with nothing left to chance.",
     video: "media/chapter-03.mp4",
     poster: "media/frame-03.webp",
+    startTime: 1.2,
     meta: "Engineering / Coordination / Build",
   },
   {
@@ -33,6 +36,7 @@ export const chapters = [
     body: "The envelope takes shape through exacting material choices and considered detailing.",
     video: "media/chapter-04.mp4",
     poster: "media/frame-04.webp",
+    startTime: 1.45,
     meta: "Facade / Materials / Quality",
   },
   {
@@ -42,6 +46,7 @@ export const chapters = [
     body: "Inside, light, circulation and finish are resolved as one complete experience.",
     video: "media/chapter-05.mp4",
     poster: "media/frame-05.webp",
+    startTime: 1.8,
     meta: "Fit-out / Interiors / Handover",
   },
   {
@@ -50,7 +55,8 @@ export const chapters = [
     title: "Built to outlast the brief.",
     body: "A finished place with a clear identity, delivered with the confidence to endure.",
     video: "media/chapter-06.mp4",
-    poster: "media/frame-07.webp",
+    poster: "media/frame-06.webp",
+    startTime: 4.15,
     meta: "Completion / Legacy / London",
   },
 ];

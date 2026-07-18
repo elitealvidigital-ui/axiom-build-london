@@ -3,13 +3,14 @@ import { ArrowDown, Check } from "lucide-react";
 import { chapters } from "../data.js";
 import { gsap, ScrollTrigger, useGSAP } from "../lib/gsap.js";
 
-const VIDEO_DURATION = 9.92;
+const VIDEO_END = 9.86;
+const ROUTE_PATH = "M770 -60C920 90 755 210 845 340C935 465 760 560 845 690C935 825 770 885 835 1060";
 
 export default function CinematicJourney() {
   const rootRef = useRef(null);
   const stageRef = useRef(null);
   const videoRefs = useRef([]);
-  const targetTimesRef = useRef(chapters.map(() => 0));
+  const targetTimesRef = useRef(chapters.map((chapter) => chapter.startTime ?? 0));
   const seekFramesRef = useRef(chapters.map(() => 0));
   const requestedLoadsRef = useRef(new Set());
   const activeRef = useRef(0);
@@ -71,7 +72,7 @@ export default function CinematicJourney() {
       ({ conditions }) => {
         const layers = gsap.utils.toArray(".journey-layer");
         const copies = gsap.utils.toArray(".journey-copy");
-        const path = rootRef.current.querySelector(".journey-route-path");
+        const routeReveal = rootRef.current.querySelector(".journey-route-reveal");
 
         if (conditions.reduce || !conditions.desktop) {
           gsap.set([...layers, ...copies], { clearProps: "all" });
@@ -86,14 +87,15 @@ export default function CinematicJourney() {
           return;
         }
 
-        const playheads = chapters.map(() => ({ time: 0 }));
+        const playheads = chapters.map((chapter) => ({ time: chapter.startTime ?? 0 }));
         const listeners = [];
 
         const applyTargetTime = (index) => {
           seekFramesRef.current[index] = 0;
           const video = videoRefs.current[index];
           if (!video || video.readyState < 1) return;
-          const nextTime = Math.min(Math.max(targetTimesRef.current[index], 0), VIDEO_DURATION);
+          const startTime = chapters[index].startTime ?? 0;
+          const nextTime = Math.min(Math.max(targetTimesRef.current[index], startTime), VIDEO_END);
           if (Math.abs(video.currentTime - nextTime) > 0.045) video.currentTime = nextTime;
         };
 
@@ -118,7 +120,7 @@ export default function CinematicJourney() {
         gsap.set(layers[0], { autoAlpha: 1 });
         gsap.set(copies, { autoAlpha: 0, y: 34 });
         gsap.set(copies[0], { autoAlpha: 1, y: 0 });
-        gsap.set(path, { strokeDasharray: 1200, strokeDashoffset: 1200 });
+        gsap.set(routeReveal, { strokeDasharray: 1, strokeDashoffset: 1 });
         gsap.set(".journey-track-fill", { scaleY: 0, transformOrigin: "top center" });
 
         const timeline = gsap.timeline({
@@ -148,7 +150,7 @@ export default function CinematicJourney() {
         chapters.forEach((_, index) => {
           const at = index;
           timeline.to(playheads[index], {
-            time: VIDEO_DURATION,
+            time: VIDEO_END,
             duration: 1,
             onUpdate: () => queueSeek(index, playheads[index].time),
           }, at);
@@ -157,34 +159,28 @@ export default function CinematicJourney() {
             timeline.fromTo(copies[index],
               { autoAlpha: 0, y: 34 },
               { autoAlpha: 1, y: 0, duration: 0.12, ease: "power3.out" },
-              at + 0.06,
+              at,
             );
           }
 
-          timeline.to(copies[index], {
-            autoAlpha: 0,
-            y: -24,
-            duration: 0.11,
-            ease: "power2.in",
-          }, at + 0.76);
-
           if (index < chapters.length - 1) {
-            timeline.to(layers[index], { autoAlpha: 0, duration: 0.18 }, at + 0.82);
+            timeline.to(copies[index], {
+              autoAlpha: 0,
+              y: -24,
+              duration: 0.12,
+              ease: "power2.in",
+            }, at + 0.88);
+            timeline.to(layers[index], { autoAlpha: 0, duration: 0.06 }, at + 0.94);
             timeline.fromTo(layers[index + 1],
               { autoAlpha: 0 },
-              { autoAlpha: 1, duration: 0.18 },
-              at + 0.82,
+              { autoAlpha: 1, duration: 0.06 },
+              at + 0.94,
             );
           }
         });
 
-        timeline.to(path, { strokeDashoffset: 0, duration: chapters.length }, 0);
+        timeline.to(routeReveal, { strokeDashoffset: 0, duration: chapters.length }, 0);
         timeline.to(".journey-track-fill", { scaleY: 1, duration: chapters.length }, 0);
-        timeline.fromTo(".journey-final-mark",
-          { autoAlpha: 0, scale: 0.96 },
-          { autoAlpha: 1, scale: 1, duration: 0.16, ease: "power3.out" },
-          chapters.length - 0.18,
-        );
 
         return () => {
           listeners.forEach(([video, onSeeked]) => video.removeEventListener("seeked", onSeeked));
@@ -213,19 +209,27 @@ export default function CinematicJourney() {
                 muted
                 playsInline
                 tabIndex="-1"
-                onLoadedData={() => markReady(index)}
+                onLoadedMetadata={(event) => {
+                  const startTime = chapters[index].startTime ?? 0;
+                  const targetTime = Math.max(targetTimesRef.current[index], startTime);
+                  event.currentTarget.currentTime = Math.min(targetTime, VIDEO_END);
+                }}
                 onCanPlay={() => markReady(index)}
               />
             </div>
           ))}
-          <img className="journey-final-mark" src="media/frame-08.webp" alt="" width="1672" height="942" />
           <div className="journey-scrim" />
           <div className="journey-grid" />
         </div>
 
-        <svg className="journey-route" viewBox="0 0 1000 1000" aria-hidden="true">
-          <path className="journey-route-base" d="M770 -60C920 90 755 210 845 340C935 465 760 560 845 690C935 825 770 885 835 1060" />
-          <path className="journey-route-path" pathLength="1200" d="M770 -60C920 90 755 210 845 340C935 465 760 560 845 690C935 825 770 885 835 1060" />
+        <svg className="journey-route" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <mask id="journey-route-mask" maskUnits="userSpaceOnUse" x="0" y="-80" width="1000" height="1160">
+              <path className="journey-route-reveal" pathLength="1" d={ROUTE_PATH} />
+            </mask>
+          </defs>
+          <path className="journey-route-base" d={ROUTE_PATH} />
+          <path className="journey-route-path" d={ROUTE_PATH} mask="url(#journey-route-mask)" />
         </svg>
 
         <div className="journey-copy-stack shell">
